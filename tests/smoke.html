@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../styles/hud.css">
+<style>body{margin:0;background:#333}.token{position:absolute;top:180px;left:350px;width:100px;height:100px;background:#888;border-radius:50%}</style>
+<div class="token"></div>
+<script type="module">
+const events=new Map(), vals=new Map(), bindings={};
+window.Hooks={on:(k,f)=>{const arr=events.get(k)||[];arr.push(f);events.set(k,arr)},once:(k,f)=>Hooks.on(k,f),fire:(k,...args)=>events.get(k)?.forEach(f=>f(...args))};
+function item(id,name,actor) {
+  const a={id:"a"+id,name,type:"attack",activation:{type:"action"},uses:{max:3,spent:1},async use(){window.used.push([actor.uuid,id,this.id]);this.uses.spent++;Hooks.fire("updateItem")}};
+  return {id,name,img:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='red'/%3E%3C/svg%3E",actor,documentName:"Item",type:"feat",uuid:actor.uuid+".Item."+id,system:{activities:new Map([[a.id,a]])},sheet:{render:()=>{}},async use(){window.used.push([actor.uuid,id,null])}};
+}
+function actor(id,uuid,type="npc") {
+  const a={id,uuid,type,flags:{},items:new Map(),getFlag(_m,k){return this.flags[k]},async setFlag(_m,k,value){this.flags[k]=value;Hooks.fire("updateActor")},sheet:{render:()=>{}}};
+  for(const [id,name] of [["i1","Strike"],["i2","Command"]])a.items.set(id,item(id,name,a));return a;
+}
+const base=actor("base","Actor.base"), synthetic=actor("base","Scene.s.Token.t.Actor.base"), pc=actor("pc","Actor.pc","character");
+const makeToken=(a,actorId,id)=>({id,actor:a,document:{actorId,uuid:"Scene.s.Token."+id},center:{x:400,y:230},h:100,
+  get controlled(){return canvas.tokens.controlled.includes(this)},control(){canvas.tokens.controlled=[this];Hooks.fire("controlToken")}});
+const t=makeToken(synthetic,"base","t"), p=makeToken(pc,"pc","p");
+window.canvas={ready:true,scene:{id:"s"},tokens:{active:true,controlled:[t],get:id=>id==="t"?t:p},clientCoordinatesFromCanvas:pt=>pt};
+window.used=[];window.warned=[];window.game={system:{id:"dnd5e"},user:{isGM:true},actors:new Map([["base",base],["pc",pc]]),
+  settings:{register(_m,k,c){vals.set(k,c.default)},get(_m,k){return vals.get(k)}},keybindings:{register(_m,k,c){bindings[k]=c}},combat:null};
+window.ui={notifications:{warn:m=>warned.push(m),info:()=>{}}};
+window.foundry={applications:{api:{DialogV2:{wait:async()=>0,confirm:async()=>true}}}};
+window.fromUuid=async uuid=>[...synthetic.items.values(),...base.items.values(),...pc.items.values()].find(i=>i.uuid===uuid);
+window.testState={base,synthetic,t,p,bindings,vals};
+await import("../scripts/main.mjs");
+Hooks.fire("init");Hooks.fire("ready");window.ready=true;
+</script>

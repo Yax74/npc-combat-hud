@@ -1,0 +1,82 @@
+#npc-combat-hud {
+  position: fixed; z-index: 60; display: flex; flex-direction: column; align-items: center;
+  gap: 3px; pointer-events: auto; transform: translateX(-50%);
+  --nch-size: 40px; --nch-cols: 8; --nch-bg: #20232a; --nch-fg: #f0ede7;
+  --nch-edge: #696c73; --nch-surface: #34373d;
+  font: 12px var(--font-primary, sans-serif); color: var(--nch-fg);
+}
+body.theme-light #npc-combat-hud, body.theme-light .npc-hud-launch {
+  --nch-bg: #e9e6dc; --nch-fg: #242424; --nch-edge: #a7a196; --nch-surface: #d7d2c8;
+}
+#npc-combat-hud[hidden] { display:none !important; }
+#npc-combat-hud .nch-bar {
+  display: grid; grid-template-columns: repeat(var(--nch-cols), minmax(0,var(--nch-size)));
+  gap: 4px; padding: 4px; width: max-content; border: 1px solid var(--nch-edge); border-radius: 7px;
+  background: var(--nch-bg); box-shadow: 0 3px 9px #0009;
+}
+#npc-combat-hud .nch-slot { position:relative; min-width:0; display:flex; flex-direction:column; gap:2px; }
+#npc-combat-hud button.nch-button, #npc-combat-hud button.nch-tool {
+  display:flex; align-items:center; justify-content:center; background:var(--nch-surface); border:1px solid var(--nch-edge);
+  color:var(--nch-fg); border-radius:5px; box-shadow:none; padding:0; margin:0; line-height:1;
+  cursor:pointer; min-height:0;
+}
+#npc-combat-hud button.nch-button { position:relative; width:var(--nch-size); height:var(--nch-size); overflow:hidden; border-width:2px; border-bottom-width:3px; }
+#npc-combat-hud button.nch-button[data-kind="action"] {border-color:#af634c}
+#npc-combat-hud button.nch-button[data-kind="bonus"] {border-color:#cba454}
+#npc-combat-hud button.nch-button[data-kind="reaction"] {border-color:#659ec8}
+#npc-combat-hud button.nch-button[data-kind="legendary"] {border-color:#b083d5}
+#npc-combat-hud button.nch-button[data-kind="lair"] {border-color:#68aa96}
+#npc-combat-hud button.nch-button[data-kind="special"] {border-color:#969ba4}
+#npc-combat-hud button:hover, #npc-combat-hud button:focus-visible { outline:2px solid #e9ba63; outline-offset:1px; }
+#npc-combat-hud button img { width:100%; height:100%; object-fit:cover; border:0; border-radius:2px; pointer-events:none; }
+#npc-combat-hud .nch-depleted img { filter:grayscale(1) brightness(.45); }
+#npc-combat-hud .nch-missing { opacity:.55; }
+#npc-combat-hud .nch-counter { position:absolute; right:1px; bottom:1px; padding:2px 3px; font-size:10px; line-height:1;
+  font-weight:700; font-variant-numeric:tabular-nums; background:#171a21e8; color:#fff; border-radius:3px; pointer-events:none; }
+#npc-combat-hud .nch-depleted .nch-counter { color:#ffb7ae; }
+#npc-combat-hud .nch-label { display:block; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:var(--nch-size); font-size:10px; }
+#npc-combat-hud .nch-tools { display:flex; gap:4px; align-items:center; justify-content:center; padding:3px; background:var(--nch-bg);
+  border:1px solid var(--nch-edge); border-radius:5px; box-shadow:0 2px 5px #0007; }
+#npc-combat-hud button.nch-tool { width:26px; height:26px; }
+#npc-combat-hud button.nch-remove { position:absolute; top:-4px; right:-4px; width:17px; height:17px; border-radius:50%; background:#733b36; color:white; z-index:1; }
+#npc-combat-hud .nch-add { border-style:dashed !important; }
+#npc-combat-hud .nch-drop-target { outline:2px dashed #e9ba63; outline-offset:2px; }
+#npc-combat-hud .nch-hint { background:var(--nch-bg); padding:4px 8px; border-radius:5px; border:1px solid var(--nch-edge); max-width:240px; text-align:center; }
+.npc-hud-launch { cursor:pointer; }
+
+/* Keep the entire square hit target. Clip only the artwork and coloured frame. */
+#npc-combat-hud .nch-combat-row { display:flex; align-items:center; gap:4px; }
+#npc-combat-hud .nch-inline-tools { display:flex; align-items:center; }
+#npc-combat-hud button.nch-gear { width:22px; height:22px; font-size:12px; background:var(--nch-bg); }
+#npc-combat-hud button.nch-button[data-kind] {
+  --nch-shape: inset(0 round 4px);
+  --nch-accent: #969ba4;
+  border:0; border-radius:4px; overflow:visible; background:transparent; isolation:isolate;
+}
+#npc-combat-hud button.nch-button[data-kind]::before {
+  content:""; position:absolute; inset:0; background:var(--nch-accent);
+  clip-path:var(--nch-shape); z-index:-1; pointer-events:none;
+}
+#npc-combat-hud button.nch-button[data-kind] img {
+  position:absolute; inset:2px; width:calc(100% - 4px); height:calc(100% - 4px);
+  border-radius:0; clip-path:var(--nch-shape);
+}
+#npc-combat-hud button.nch-button[data-kind="action"] { --nch-accent:#af634c; }
+#npc-combat-hud button.nch-button[data-kind="bonus"] {
+  --nch-accent:#cba454; --nch-shape:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+#npc-combat-hud button.nch-button[data-kind="reaction"] {
+  --nch-accent:#659ec8; --nch-shape:circle(50% at 50% 50%);
+}
+#npc-combat-hud button.nch-button[data-kind="legendary"] {
+  --nch-accent:#b083d5; --nch-shape:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+}
+#npc-combat-hud button.nch-button[data-kind="lair"] {
+  --nch-accent:#68aa96; --nch-shape:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);
+}
+#npc-combat-hud button.nch-button[data-kind="special"] { --nch-shape:inset(0 round 28%); }
+#npc-combat-hud .nch-counter { z-index:1; }
+#npc-combat-hud .nch-depleted::before { opacity:.65; }
+.nch-rich-tooltip { text-align:left; max-width:340px; }
+.nch-rich-tooltip strong { display:block; margin-bottom:4px; }
+.nch-rich-description { margin-top:6px; }

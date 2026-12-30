@@ -1,0 +1,35 @@
+{
+  "id": "npc-combat-hud",
+  "title": "NPC Combat HUD",
+  "description": "A manually curated, token-anchored combat hotbar for NPCs in D&D 5e. GM only.",
+  "version": "0.1.1",
+  "compatibility": {
+    "minimum": "14",
+    "maximum": "14.999"
+  },
+  "authors": [
+    {
+      "name": "NPC Combat HUD contributors"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/hud.css"
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "5.2.0"
+        }
+      }
+    ]
+  },
+  "url": "https://github.com/Yax74/npc-combat-hud",
+  "manifest": "https://raw.githubusercontent.com/Yax74/npc-combat-hud/main/module.json",
+  "download": "https://raw.githubusercontent.com/Yax74/npc-combat-hud/main/dist/0.1.1/module.zip"
+}
